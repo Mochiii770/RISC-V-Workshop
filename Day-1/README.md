@@ -103,3 +103,44 @@ adds 954 to the register value, resulting in 5050,
 which is the expected sum.
 
 This demonstrates how individual RISC-V instructions affect register values and how compiler optimization eliminates the loop in this program.
+
+## Lab 4: Signed and Unsigned Integers
+
+The objective of this lab is to understand the range of values that can be represented using signed and unsigned
+integers in a 64-bit RISC-V architecture.
+
+### Unsigned Integers
+For an unsigned 64-bit doubleword, the range is from 0 to 2^64 - 1.
+
+**Compilation and Execution**
+
+<img width="1920" height="1042" alt="VirtualBox_vsdworkshop_10_12_2026_23_00_19" src="https://github.com/user-attachments/assets/20e972f2-911d-405b-9061-ef5706c7271e" />
+
+The C program is compiled using the RISC-V GCC compiler and executed using the Spike simulator.
+
+```bash
+riscv64-unknown-elf-gcc -Ofast -mabi=lp64 -march=rv64i -o uhighest.o uhighest.c
+spike pk uhighest.o
+```
+<img width="1920" height="1042" alt="LAB_4_2" src="https://github.com/user-attachments/assets/73334e85-a15c-4ab3-bbaa-859bdb54dd2a" />
+
+### Signed Integers
+For an signed 64-bit integer, the range is from 0 to 2^63 - 1 for positive numbers and -1 to (-2^63) for negative numbers.
+
+**Compilation and Execution**
+
+<img width="1920" height="1042" alt="VirtualBox_vsdworkshop_10_12_2026_22_56_29" src="https://github.com/user-attachments/assets/52091f34-07cf-4254-b346-6e533d452204" />
+
+<img width="1920" height="1042" alt="VirtualBox_vsdworkshop_10_12_2026_22_56_03" src="https://github.com/user-attachments/assets/423862e7-794a-497e-b317-7bf97d8a0198" />
+
+### Results and Observations
+
+| Data Type | Minimum Value | Maximum Value |
+|---|---:|---:|
+| Unsigned 64-bit integer | 0 | 18446744073709551615 |
+| Unsigned 100-bit integer | 0 | 18446744073709551615* | 
+| Signed 64-bit integer | -9223372036854775808 | 9223372036854775807 |
+
+**Shows that even if no. of bits is exceeded max. limit for representation is fixed.*
+
+The results obtained using the Spike simulator agree with the theoretical ranges of signed and unsigned integers.
