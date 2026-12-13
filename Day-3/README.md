@@ -194,8 +194,39 @@ Modified the 2-cycle calculator by introducing a validity-based when condition t
 - Removed the explicit invalid-cycle condition from the output expression.
 - Included reset in the when condition to allow initialization of the calculator.
 
-### Simulation Results
 
-<img width="1897" height="977" alt="Screenshot 2026-12-13 013301" src="https://github.com/user-attachments/assets/97609915-fb07-4e64-bf56-af6022b0e701" />
-<img width="1877" height="586" alt="Screenshot 2026-12-13 013331" src="https://github.com/user-attachments/assets/b53209f1-c281-4915-bd01-919b065995cb" />
+## Lab 6: Calculator with Single-Value Memory
+
+Extended the 2-cycle calculator with validity to support memory storage and recall operations. A 32-bit memory signal and an additional multiplexer were introduced to store and retrieve a calculator result.
+
+### Operation Selection
+
+The operation select signal was extended from 2 bits to 3 bits to accommodate the additional memory operations.
+
+| Select ($op) | Operation |
+|--------------|-----------|
+| 000 | Addition |
+| 001 | Subtraction |
+| 010 | Multiplication |
+| 011 | Division |
+| 100 | Memory Recall |
+| 101 | Memory Store |
+| 110 | Unused |
+| 111 | Unused |
+
+### Modifications
+
+<img width="1440" height="782" alt="Screenshot 2026-12-14 013747" src="https://github.com/user-attachments/assets/b7a01598-4283-410d-b954-b8c1f9bc68f8" />
+
+- Extended the operation select signal to 3 bits.
+- Introduced a 32-bit memory signal.
+- Implemented a memory MUX to store the previous calculator result.
+- Extended the output MUX to support memory recall.
+
+### Simulation and Verification
+
+<img width="1917" height="992" alt="Screenshot 2026-12-14 022917" src="https://github.com/user-attachments/assets/149c43d9-527c-4ce4-8725-95e0539fd2a8" />
+<img width="1832" height="573" alt="Screenshot 2026-12-14 022837" src="https://github.com/user-attachments/assets/4a967e98-b7d5-4579-ba8c-85668792f745" />
+
+
 
