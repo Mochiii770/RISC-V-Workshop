@@ -13,10 +13,10 @@
       $reset = *reset;
       $val1[31:0] = >>2$out;
       $val2[31:0] = $rand2[3:0];
-      $sum[31:0] = $val1 + $val2;
-      $diff[31:0] = $val1 - $val2;
-      $prod[31:0] = $val1 * $val2;
-      $quot[31:0] = $val1 / $val2;
+      $sum[31:0] = $val1[31:0] + $val2[31:0];
+      $diff[31:0] = $val1[31:0] - $val2[31:0];
+      $prod[31:0] = $val1[31:0] * $val2[31:0];
+      $quot[31:0] = $val1[31:0] / $val2[31:0];
       $valid = $reset ? 0 : (>>1$valid + 1);
    @2
       $out[31:0] = $reset || !$valid ? 0 : (($op[1:0]==2'b00) ? $sum :
