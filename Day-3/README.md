@@ -181,7 +181,7 @@ Modified the sequential calculator by dividing the computation into two pipeline
 <img width="1910" height="985" alt="Screenshot 2026-12-12 215747" src="https://github.com/user-attachments/assets/0fef6336-2bc9-4dcb-9fd7-5d6db1afae08" />
 <img width="1876" height="565" alt="Screenshot 2026-12-12 215814" src="https://github.com/user-attachments/assets/7abc3e91-6c16-44b7-8e38-70fb68e5a5b0" />
 
-### Lab 5: 2-Cycle Calculator with Validity
+### Lab 6: 2-Cycle Calculator with Validity
 
 Modified the 2-cycle calculator by introducing a validity-based when condition to control the arithmetic operations and output selection.
 
@@ -195,7 +195,7 @@ Modified the 2-cycle calculator by introducing a validity-based when condition t
 - Included reset in the when condition to allow initialization of the calculator.
 
 
-## Lab 6: Calculator with Single-Value Memory
+## Lab 7: Calculator with Single-Value Memory
 
 Extended the 2-cycle calculator with validity to support memory storage and recall operations. A 32-bit memory signal and an additional multiplexer were introduced to store and retrieve a calculator result.
 
