@@ -108,6 +108,8 @@ Implemented decoding for eight RISC-V instructions by combining the opcode, func
 <img width="1847" height="975" alt="Screenshot 2026-12-15 023402" src="https://github.com/user-attachments/assets/12870824-753c-4590-b0a6-5b6bc5efbc32" />
 <img width="1847" height="977" alt="Screenshot 2026-12-15 023415" src="https://github.com/user-attachments/assets/ac670012-243c-40f7-b04d-6868ac3b6c0f" />
 
+
+```verilog
 \m4_TLV_version 1d: tl-x.org
 \SV
    // This code can be found in: https://github.com/stevehoover/RISC-V_MYTH_Workshop
@@ -245,3 +247,4 @@ Implemented decoding for eight RISC-V instructions by combining the opcode, func
    m4+cpu_viz(@4)    // For visualisation, argument should be at least equal to the last stage of CPU logic. @4 would work for all labs.
 \SV
    endmodule
+```
