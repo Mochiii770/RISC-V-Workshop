@@ -108,143 +108,83 @@ Implemented decoding for eight RISC-V instructions by combining the opcode, func
 <img width="1847" height="975" alt="Screenshot 2026-12-15 023402" src="https://github.com/user-attachments/assets/12870824-753c-4590-b0a6-5b6bc5efbc32" />
 <img width="1847" height="977" alt="Screenshot 2026-12-15 023415" src="https://github.com/user-attachments/assets/ac670012-243c-40f7-b04d-6868ac3b6c0f" />
 
+## RISC-V Control Logic
+### Lab 1: Register File Read
+
+The pre-defined register file macro provided in the Makerchip template was uncommented and enabled. The required read enable, register index and output signals were connected to the register file.
+The register file contains 32 registers, each 32 bits wide, with two read ports and one write port. The source register indices and their validity signals are used to access the required register values.
+
+<img width="1917" height="1000" alt="Screenshot 2026-12-15 174106" src="https://github.com/user-attachments/assets/cbd1a645-684e-48c5-8968-f0109dfe286a" />
+<img width="1847" height="837" alt="Screenshot 2026-12-15 174134" src="https://github.com/user-attachments/assets/1b23e4de-4434-4c3d-b10f-ee3ea17ca2dd" />
+<img width="1861" height="852" alt="Screenshot 2026-12-15 174151" src="https://github.com/user-attachments/assets/54b976ed-f51d-4e1b-8695-70b152a66301" />
+
+
+### Lab 2: Arithmetic Logic Unit (ALU)
+
+The ALU was implemented to execute ADD and ADDI instructions using the decoded instruction signals.
+- ADD performs addition between two source register values.
+- ADDI performs addition between a source register value and an immediate value.
+
+The ALU results were verified using simulation waveforms.
+
+<img width="1917" height="995" alt="Screenshot 2026-12-15 174252" src="https://github.com/user-attachments/assets/e413ec8e-bd6f-4fe6-9d87-1e7f67e190ce" />
+<img width="1846" height="901" alt="Screenshot 2026-12-15 174312" src="https://github.com/user-attachments/assets/b6272418-4440-429f-ae12-aef8d7c82281" />
+<img width="1861" height="870" alt="Screenshot 2026-12-15 174326" src="https://github.com/user-attachments/assets/079c9e2a-3afa-46f2-9fb0-882a216f4bbe" />
+
+
+### Lab 3: Register File Write
+
+The ALU result is written back to the destination register when the destination register is valid. Additional logic prevents writing to register x0, since it must always contain zero in RISC-V.
+
+<img width="1917" height="975" alt="Screenshot 2026-12-15 180126" src="https://github.com/user-attachments/assets/0660621b-95b2-495b-b4f0-82df0712bf6d" />
+<img width="1847" height="977" alt="Screenshot 2026-12-15 180150" src="https://github.com/user-attachments/assets/46bd5a56-a367-45e2-9b72-59a878677667" />
+<img width="1845" height="877" alt="Screenshot 2026-12-15 180206" src="https://github.com/user-attachments/assets/9b66fd96-8690-47a7-b778-8c09f8efa4b3" />
+
+
+### Lab 4: Branch Instruction Logic
+
+Branch decision logic was implemented for the six conditional branch instructions supported by RV32I.
+The branch decision signal is asserted when the corresponding branch condition is satisfied. Sign-bit comparison is used to implement signed comparisons for BLT and BGE.
+
+<img width="1917" height="987" alt="Screenshot 2026-12-15 195744" src="https://github.com/user-attachments/assets/4cb7ef4c-e4dd-478f-b6b2-377e350d897c" />
+<img width="1846" height="980" alt="Screenshot 2026-12-15 195854" src="https://github.com/user-attachments/assets/85ca8f30-9eb9-4d02-8d94-971e7b665aa4" />
+<img width="1845" height="970" alt="Screenshot 2026-12-15 195952" src="https://github.com/user-attachments/assets/db24597b-b353-4111-996a-70816e887583" />
+
+
+### Lab 5: Program Counter Update for Branched Instructions
+
+The branch target address is calculated by adding the immediate offset to the program counter.
+The PC MUX was then modified to select the branch target address whenever the previous instruction resulted in a taken branch.
+The simulation waveform confirmed that the program counter successfully jumps back to the branch target, enabling loop execution.
+
+<img width="1911" height="981" alt="Screenshot 2026-12-15 203152" src="https://github.com/user-attachments/assets/a5179e72-dc97-4415-83fe-2ac9bc74f854" />
+<img width="1802" height="982" alt="Screenshot 2026-12-15 203054" src="https://github.com/user-attachments/assets/cdeef98f-8c6d-48e3-9e6c-489a61c86882" />
+<img width="1787" height="968" alt="Screenshot 2026-12-15 203110" src="https://github.com/user-attachments/assets/9b4a5005-d610-48fa-be52-5c5acd4ddc7f" />
+
+The processor executes a program to calculate the sum of integers from 1 to 9.
+
+### Testbench
+
+A testbench was implemented to verify the functionality of the processor by monitoring the final result stored in register x10.
 
 ```verilog
-\m4_TLV_version 1d: tl-x.org
-\SV
-   // This code can be found in: https://github.com/stevehoover/RISC-V_MYTH_Workshop
-   
-   m4_include_lib(['https://raw.githubusercontent.com/BalaDhinesh/RISC-V_MYTH_Workshop/master/tlv_lib/risc-v_shell_lib.tlv'])
-
-\SV
-   m4_makerchip_module   // (Expanded in Nav-TLV pane.)
-\TLV
-
-   // /====================\
-   // | Sum 1 to 9 Program |
-   // \====================/
-   //
-   // Program for MYTH Workshop to test RV32I
-   // Add 1,2,3,...,9 (in that order).
-   //
-   // Regs:
-   //  r10 (a0): In: 0, Out: final sum
-   //  r12 (a2): 10
-   //  r13 (a3): 1..10
-   //  r14 (a4): Sum
-   // 
-   // External to function:
-   m4_asm(ADD, r10, r0, r0)             // Initialize r10 (a0) to 0.
-   // Function:
-   m4_asm(ADD, r14, r10, r0)            // Initialize sum register a4 with 0x0
-   m4_asm(ADDI, r12, r10, 1010)         // Store count of 10 in register a2.
-   m4_asm(ADD, r13, r10, r0)            // Initialize intermediate sum register a3 with 0
-   // Loop:
-   m4_asm(ADD, r14, r13, r14)           // Incremental addition
-   m4_asm(ADDI, r13, r13, 1)            // Increment intermediate register by 1
-   m4_asm(BLT, r13, r12, 1111111111000) // If a3 is less than a2, branch to label named <loop>
-   m4_asm(ADD, r10, r14, r0)            // Store final result to register a0 so that it can be read by main program
-   
-   // Optional:
-   // m4_asm(JAL, r7, 00000000000000000000) // Done. Jump to itself (infinite loop). (Up to 20-bit signed immediate plus implicit 0 bit (unlike JALR) provides byte address; last immediate bit should also be 0)
-   m4_define_hier(['M4_IMEM'], M4_NUM_INSTRS)
-
-   |cpu
-      @0
-         $reset = *reset;
-         $pc[31:0] = >>1$reset ? 0 : (>>1$pc[31:0] + 32'd4);
-         $imem_rd_en = !$reset;
-         $imem_rd_addr[M4_IMEM_INDEX_CNT-1:0] = $pc[M4_IMEM_INDEX_CNT+1:2];
-      @1 
-         $instr[31:0] = $imem_rd_data;
-         //DECODE INSTRUCTION TYPE
-         $is_i_instr = $instr[6:2] ==? 5'b0000x || 
-                       $instr[6:2] ==? 5'b001x0 || 
-                       $instr[6:2] ==? 5'b11001;
-         $is_r_instr = $instr[6:2] ==? 5'b011x0 || 
-                       $instr[6:2] ==? 5'b01011 || 
-                       $instr[6:2] ==? 5'b10100;
-         $is_s_instr = $instr[6:2] ==? 5'b0100x;
-         $is_b_instr = $instr[6:2] ==? 5'b11000;
-         $is_j_instr = $instr[6:2] ==? 5'b11011; 
-         $is_u_instr = $instr[6:2] ==? 5'b0x101; 
-         //DECODE INSTRUCTION IMMEDIATES
-         $imm[31:0] = $is_i_instr ? {{21{$instr[31]}}, $instr[30:20]}:
-                      $is_s_instr ? {{21{$instr[31]}}, $instr[30:25], $instr[11:7]}:
-                      $is_b_instr ? {{20{$instr[31]}}, $instr[7], $instr[30:25], $instr[11:8], 1'b0}:
-                      $is_u_instr ? {$instr[31:20], $instr[19:12], 12'b0}:
-                      $is_j_instr ? {{12{$instr[31]}}, $instr[19:12],$instr[20], $instr[30:21], 1'b0} : 32'b0 ;
-         //DECODE OTHER INSTRUCTION FIELDS (improved)
-         $funct3_valid = $is_i_instr || $is_s_instr || $is_b_instr || $is_r_instr;
-         ?$funct3_valid
-            $funct3[2:0] = $instr[14:12];
-         $rs2_valid = $is_s_instr || $is_b_instr || $is_r_instr;
-         ?$rs2_valid
-            $rs2[4:0] = $instr[24:20];
-         $rs1_valid = $is_i_instr || $is_s_instr || $is_b_instr || $is_r_instr;
-         ?$rs1_valid
-            $rs1[4:0] = $instr[19:15];
-         $rd_valid = $is_r_instr || $is_i_instr || $is_u_instr || $is_j_instr;
-         ?$rd_valid
-            $rd[4:0] = $instr[11:7];
-         $funct7_valid = $is_r_instr;
-         ?$funct7_valid
-            $funct7[6:0] = $instr[31:25];
-         $opcode[6:0] = $instr[6:0];
-         //DECODE ACTUAL INSTRUCTIONS
-         $dec_bits[10:0] = {$funct7[5] , $funct3, $opcode};
-         $is_beq = $dec_bits ==? 11'bx_000_1100011;
-         $is_bne = $dec_bits ==? 11'bx_001_1100011;
-         $is_blt = $dec_bits ==? 11'bx_100_1100011;
-         $is_bge = $dec_bits ==? 11'bx_101_1100011;
-         $is_bltu = $dec_bits ==? 11'bx_110_1100011;
-         $is_bgeu = $dec_bits ==? 11'bx_111_1100011;
-         $is_addi = $dec_bits ==? 11'bx_000_0010011;
-         $is_add = $dec_bits ==? 11'b0_000_0110011;
-
-         //REGISTER FILE INPUTS AND OUTPUTS
-         $rf_wr_en = ($rd[4:0] == 5'b0) ? 1'b0 : $rd_valid;
-         $rf_wr_index[4:0] = $rd[4:0];
-         $rf_wr_data[31:0] = $result[31:0];
-         $rf_rd_en1 = $rs1_valid;
-         $rf_rd_index1[4:0] = $rs1[4:0];
-         $rf_rd_en2 = $rs2_valid;
-         $rf_rd_index2[4:0] = $rs2[4:0];
-
-         $src1_value[31:0] = $rf_rd_data1;
-         $src2_value[31:0] = $rf_rd_data2;
-         //ALU RESULTS
-         $result[31:0] = $is_addi ? $src1_value + $imm :
-                              ($is_add ? $src1_value + $src2_value : 32'bx);
-         //BRANCH INSTRUCTIONS
-         
-         $taken_br = $is_beq ? $src1_value == $src2_value : 
-                        $is_bne ? $src1_value != $src2_value : 
-                           $is_bltu ? $src1_value < $src2_value : 
-                              $is_bgeu ? $src1_value >= $src2_value : 
-                                 $is_blt ? ($src1_value < $src2_value)^($src1_value[31] != $src2_value[31]) :
-                                    $is_bge ? ($src1_value >= $src2_value)^($src1_value[31] != $src2_value[31]) :
-                                       1'b0;
-         
-      // Note: Because of the magic we are using for visualisation, if visualisation is enabled below,
-      //       be sure to avoid having unassigned signals (which you might be using for random inputs)
-      //       other than those specifically expected in the labs. You'll get strange errors for these.
-
-   
-   // Assert these to end simulation (before Makerchip cycle limit).
-   *passed = *cyc_cnt > 40;
-   *failed = 1'b0;
-   
-   // Macro instantiations for:
-   //  o instruction memory
-   //  o register file
-   //  o data memory
-   //  o CPU visualization
-   |cpu
-      m4+imem(@1)    // Args: (read stage)
-      m4+rf(@1, @1)  // Args: (read stage, write stage) - if equal, no register bypass is required
-      //m4+dmem(@4)    // Args: (read/write stage)
-   m4+cpu_viz(@4)    // For visualisation, argument should be at least equal to the last stage of CPU logic. @4 would work for all labs.
-\SV
-   endmodule
+*passed = |cpu/xreg[10]>>5$value == (1+2+3+4+5+6+7+8+9);
 ```
+
+The expected result is:
+- Decimal: 45
+- Hexadecimal: 0x2D
+
+Unlike the previous cycle-count-based pass condition, the updated testbench verifies the actual computational result.
+
+The Makerchip simulation log displayed:
+
+```
+Simulation PASSED!!!
+```
+
+This confirms the successful execution of the summation program.
+
+<img width="1917" height="986" alt="image" src="https://github.com/user-attachments/assets/accd813f-75c7-4ee9-b1de-86a2e273cd23" />
+<img width="1916" height="996" alt="Screenshot 2026-12-15 222703" src="https://github.com/user-attachments/assets/bc7bfec8-d068-4d06-98af-b3184078e251" />
+<img width="1882" height="987" alt="Screenshot 2026-12-15 225518" src="https://github.com/user-attachments/assets/4fa3c6d9-01e6-4bac-98cd-acfaeeeae9fd" />
