@@ -36,7 +36,7 @@
    m4_asm(SW, r0, r10, 100)
    m4_asm(LW, r15, r0, 100)
    // Optional:
-   // m4_asm(JAL, r7, 00000000000000000000) // Done. Jump to itself (infinite loop). (Up to 20-bit signed immediate plus implicit 0 bit (unlike JALR) provides byte address; last immediate bit should also be 0)
+   m4_asm(JAL, r7, 00000000000000000000) // Done. Jump to itself (infinite loop). (Up to 20-bit signed immediate plus implicit 0 bit (unlike JALR) provides byte address; last immediate bit should also be 0)
    m4_define_hier(['M4_IMEM'], M4_NUM_INSTRS)
 
    |cpu
@@ -44,8 +44,10 @@
          $reset = *reset;
          $pc[31:0] = >>1$reset ? 0 : 
                         >>3$valid_taken_br ?  >>3$br_tgt_pc : 
-                           >>3$valid_load ? (>>3$pc[31:0] + 32'd4) :
-                              (>>1$pc[31:0] + 32'd4);
+                           (>>3$valid_jump && >>3$is_jal) ? >>3$br_tgt_pc :
+                              (>>3$valid_jump && >>3$is_jalr) ? >>3$jalr_tgt_pc : 
+                                 >>3$valid_load ? (>>3$pc[31:0] + 32'd4) :
+                                    (>>1$pc[31:0] + 32'd4);
          $imem_rd_en = !$reset;
          $imem_rd_addr[M4_IMEM_INDEX_CNT-1:0] = $pc[M4_IMEM_INDEX_CNT+1:2];
       @1 
@@ -119,7 +121,7 @@
          $is_sra = $dec_bits ==? 11'b1_101_0110011;
          $is_or = $dec_bits ==? 11'b0_110_0110011;
          $is_and = $dec_bits ==? 11'b0_111_0110011;
-         
+         $is_jump = $is_jal || $is_jalr;
       @2 
          //REGISTER FILE INPUTS AND OUTPUTS
          $rf_rd_en1 = $rs1_valid;
@@ -131,6 +133,7 @@
          $src2_value[31:0] = (>>1$rf_wr_en && (>>1$rd == $rs2)) ? >>1$result : $rf_rd_data2 ;
          
          $br_tgt_pc[31:0] = $pc + $imm;
+         $jalr_tgt_pc[31:0] = $src1_value + $imm;
       @3 
          // INTERMEDIATE RESULTS
          $sltu_rslt[31:0] = $src1_value < $src2_value;
@@ -172,9 +175,10 @@
                                  $is_blt ? ($src1_value < $src2_value)^($src1_value[31] != $src2_value[31]) :
                                     $is_bge ? ($src1_value >= $src2_value)^($src1_value[31] != $src2_value[31]) :
                                        1'b0;
-         $valid = $reset ? 0 : (!>>1$valid_taken_br && !>>2$valid_taken_br && !>>1$valid_load && !>>2$valid_load);
+         $valid = $reset ? 0 : (!>>1$valid_taken_br && !>>2$valid_taken_br && !>>1$valid_load && !>>2$valid_load && !>>1$valid_jump && !>>2$valid_jump);
          $valid_taken_br = $valid && $taken_br;
          $valid_load = $valid && $is_load;
+         $valid_jump = $valid && $is_jump;
          //RF WRITE
          $rf_wr_en = ($rd[4:0] != 5'b0 && $rd_valid && $valid && !$valid_load) || (>>2$valid_load) ;
          $rf_wr_index[4:0] = $valid ? $rd : >>2$rd;
