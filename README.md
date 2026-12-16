@@ -61,3 +61,14 @@
       - [Lab 6: Complete Instruction Decode](./Day-5/README.md#lab-6-complete-instruction-decode)
       - [Lab 7: Complete ALU](./Day-5/README.md#lab-7-complete-alu)
     - [Pipelined RISCV(hazards debugged)](./Day-5/Pipelined%20RISCV(hazards%20debugged).tlv)
+
+    - [Load/Store Instructions and Completing RISC-V CPU](./Day-5/README.md#loadstore-instructions-and-completing-risc-v-cpu)
+      - [Lab 8: Redirect Loads](./Day-5/README.md#lab-8-redirect-loads)
+      - [Lab 9: Load Data](./Day-5/README.md#lab-9-load-data)
+      - [Lab 10: Data Memory Implementation](./Day-5/README.md#lab-10-data-memory-implementation)
+      - [Lab 11: Load/Store in Program](./Day-5/README.md#lab-11-loadstore-in-program)
+      - [Lab 12: Jump Instructions](./Day-5/README.md#lab-12-jump-instructions)
+
+    - [Final Simulation and Verification](./Day-5/README.md#final-simulation-and-verification)
+  - [Pipelined RISCV(hazards debugged)](./Day-5/Pipelined%20RISCV(hazards%20debugged).tlv) 
+  - [FINAL RISC-V](./Day-5/FINAL%20RISC-V.tlv) 
