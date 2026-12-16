@@ -109,6 +109,81 @@ Intermediate signals are generated for unsigned comparisons.
 
 <img width="1917" height="985" alt="Screenshot 2026-12-16 052735" src="https://github.com/user-attachments/assets/4f59d917-d0e2-4d1b-81ee-2fd40124dfcc" />
 
-
-
 The ALU now supports a wider range of RV32I instructions. Load/store execution and jump target redirection are yet to be implemented.
+
+## Load/Store Instructions and Completing RISC-V CPU
+
+### Lab 8: Redirect Loads
+
+Implemented load redirection to handle data hazards caused by the additional pipeline stages required for memory access.
+- Defined `$valid_load` to identify valid load instructions.
+- Invalidated the two instruction slots following a valid load.
+- Modified the PC logic to redirect execution to the instruction immediately following the load.
+
+<img width="1470" height="637" alt="Screenshot 2026-12-16 171100" src="https://github.com/user-attachments/assets/62059560-c135-4788-a68a-7765feaefca8" />
+<img width="1476" height="517" alt="Screenshot 2026-12-16 171200" src="https://github.com/user-attachments/assets/648a7a48-6031-4e93-a6a9-168811cc983b" />
+
+
+### Lab 9: Load Data
+
+Modified the ALU and register file write-back logic to support load and store instructions.
+<img width="1917" height="981" alt="Screenshot 2026-12-16 175928" src="https://github.com/user-attachments/assets/f55aa5b4-b4fb-4761-8539-21ecfeb8591a" />
+
+
+### Lab 10: Data Memory Implementation
+
+Enabled the provided data memory module using `m4+dmem(@4)`.
+- Connected the memory read and write enable signals.
+- Used address bits `[5:2]` to select one of the 16 memory entries.
+
+<img width="1917" height="942" alt="Screenshot 2026-12-16 182308" src="https://github.com/user-attachments/assets/b9d44935-8c94-431c-9cd2-4913685ed0e2" />
+
+### Lab 11: Load/Store in Program
+
+Modified the summation test program to store the final result in data memory and retrieve it into register x15.
+
+```verilog
+m4_asm(SW, r0, r10, 100)
+m4_asm(LW, r15, r0, 100)
+```
+Updated the testbench passing condition to verify the result in x15.
+
+<img width="735" height="602" alt="Screenshot 2026-12-16 202118" src="https://github.com/user-attachments/assets/7c9af5f5-d319-43fb-a099-0f3ed1646b88" />
+<img width="1016" height="183" alt="Screenshot 2026-12-16 202130" src="https://github.com/user-attachments/assets/71b3b36a-65f7-45b8-b24d-3e67360a6519" />
+<img width="1917" height="927" alt="Screenshot 2026-12-16 182924" src="https://github.com/user-attachments/assets/28bb49f0-3344-4b68-932f-e195ff771f8b" />
+
+The simulation passed successfully, with the expected result of 45 (0x2D).
+
+### Lab 12: Jump Instructions
+
+Implemented unconditional jump instructions JAL and JALR.
+- Defined `$is_jump` and `$valid_jump` signals.
+- Invalidated the two instruction slots following a valid jump.
+- Used the existing branch target calculation for JAL.
+- Calculated the JALR target using `rs1 + imm`.
+- Modified the PC selection logic to support both jump instructions.
+- Retained `PC + 4` as the return address written to the destination register.
+
+<img width="1087" height="311" alt="Screenshot 2026-12-16 194641" src="https://github.com/user-attachments/assets/15b5824f-08fa-4a43-9673-9a482289db6d" />
+<img width="1042" height="447" alt="image" src="https://github.com/user-attachments/assets/817ae21d-bdbb-49ae-b0a7-7dab6111e1ad" />
+<img width="1792" height="605" alt="image" src="https://github.com/user-attachments/assets/3c2601dc-8faf-4783-9b0b-a53dca6acae5" />
+
+
+## Final Simulation and Verification
+
+The completed pipelined RISC-V CPU was simulated in Makerchip.
+The final simulation and waveforms demonstrated:
+- Instruction fetch and decoding.
+- Pipelined execution and register file operations.
+- Branch redirection and hazard handling.
+- Successful summation of integers from 1 to 9.
+- Data memory store and load operations.
+- Delayed load write-back into x15.
+- JAL redirection and invalidation of subsequent instruction slots.
+
+The expected final result of 45 (0x2D) was successfully obtained.
+
+<img width="615" height="876" alt="Screenshot 2026-12-16 195121" src="https://github.com/user-attachments/assets/f6036c23-2629-4d10-b964-bd37acfbc5f3" />
+<img width="1841" height="967" alt="Screenshot 2026-12-16 195721" src="https://github.com/user-attachments/assets/3f4318e9-33cf-4d15-b1cb-bd321e0e85bf" />
+<img width="1837" height="971" alt="Screenshot 2026-12-16 195707" src="https://github.com/user-attachments/assets/7ab62a8c-cb68-43ef-b208-5a65526f63ef" />
+<img width="1842" height="975" alt="Screenshot 2026-12-16 195603" src="https://github.com/user-attachments/assets/5411c8b6-30b9-45d8-b74c-7226fba9ad0e" />
