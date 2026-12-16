@@ -48,3 +48,16 @@
   - [Instruction Fetch and Decode](./Day-4/Fetch%20and%20Decode.tlv)
   - [RISC-V Control Logic](./Day-4/RISC-V%20Control%20Logic.tlv)
 
+- **Day 5: Complete Pipelined RISC-V CPU micro-architecture**
+  - [Documentation](./Day-5/README.md)
+    - [Pipelining the CPU](./Day-5/README.md#pipelining-the-cpu)
+      - [Lab 1: Three-Cycle Validity](./Day-5/README.md#lab-1-three-cycle-validity)
+      - [Lab 2: Three-Cycle RISC-V CPU](./Day-5/README.md#lab-2-three-cycle-risc-v-cpu)
+      - [Lab 3: Partitioning the Pipeline](./Day-5/README.md#lab-3-partitioning-the-pipeline)
+  
+    - [Solutions to Pipeline Hazards](./Day-5/README.md#solutions-to-pipeline-hazards)
+      - [Lab 4: Register File Bypassing](./Day-5/README.md#lab-4-register-file-bypassing)
+      - [Lab 5: Branches](./Day-5/README.md#lab-5-branches)
+      - [Lab 6: Complete Instruction Decode](./Day-5/README.md#lab-6-complete-instruction-decode)
+      - [Lab 7: Complete ALU](./Day-5/README.md#lab-7-complete-alu)
+
