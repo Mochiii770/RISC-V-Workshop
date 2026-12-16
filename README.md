@@ -60,4 +60,4 @@
       - [Lab 5: Branches](./Day-5/README.md#lab-5-branches)
       - [Lab 6: Complete Instruction Decode](./Day-5/README.md#lab-6-complete-instruction-decode)
       - [Lab 7: Complete ALU](./Day-5/README.md#lab-7-complete-alu)
-
+    - [Pipelined RISCV(hazards debugged)](./Day-5/Pipelined%20RISCV(hazards%20debugged).tlv)
